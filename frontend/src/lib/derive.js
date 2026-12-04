@@ -18,6 +18,13 @@ export function presetsFor(periods) {
     { key: 'all', label: 'All data', from: oldest, to: newest },
   ];
 }
+/** The selected range as a label: one month reads "Sep 2026", a range "Jan–Sep 2026" (see scopeLabel). */
+export const rangeLabel = (data, from, to) => (from && from === to ? mLabel(to) : scopeLabel(data, from, to));
+/** True when the selected range is exactly the "<year> to date" preset, however it was picked. */
+export function isYtdRange(data, from, to) {
+  const ytd = data && data.allPeriods && presetsFor(data.allPeriods).find(p => p.key === 'ytd');
+  return !!ytd && ytd.from === from && ytd.to === to;
+}
 /** Which preset (if any) the current from/to exactly matches — null when a hand-picked range lines up with none.
     Presets can resolve to the same range (with fewer than 13 months of data, "Last 12 months" and "All data" equal "<year> to date"),
     so the one the user last clicked (`preferred`) wins while its range still matches; otherwise the first match is used. */

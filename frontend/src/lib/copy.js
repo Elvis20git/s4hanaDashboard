@@ -45,6 +45,29 @@ export function canOpenDataManagement(status) {
   return !!u && (u.allowed_dashboards || []).includes('data_management');
 }
 
+/* Production status dots — same two dots as Sales. Orange = a notice about what the figures leave out (an open period, like the
+   zero-cost assumption); red = a data limitation or failure (target cost missing / load error, like the closure-control breaches). */
+export const PROD_STATUS_COPY = {
+  open: {
+    title: 'Open period not reported',
+    body: (months, many, orders, plan, act) => `${months} ${many ? 'are' : 'is'} still open: ${orders} order${orders === 1 ? '' : 's'}, ${plan} planned and ${act} delivered so far ${orders === 1 ? 'is' : 'are'} listed in the order register but kept out of every figure until month-end close.`,
+    foot: 'A period is included once it is closed in SAP and loaded.',
+    link: 'Open the Periods panel',
+  },
+  target: {
+    title: 'Target cost not available',
+    foot: 'Actual cost is shown without a target comparison. Target cost needs a custom CDS view over the order plan cost.',
+  },
+  errorTitle: 'Production data unavailable',
+  // the second dot: orders that are not technically complete / not fully delivered in a closed period
+  compliance: {
+    title: 'Orders to follow up', okTitle: 'Orders comply',
+    okBody: n => `All ${n} order${n === 1 ? '' : 's'} in the reported periods ${n === 1 ? 'is' : 'are'} technically complete and fully delivered, so no work in process is left on ${n === 1 ? 'it' : 'them'}.`,
+    why: 'Why it matters (best practice): cost posted to a process order stays on the order until it is settled. An order that is not technically complete at month-end keeps its cost as work in process (balance sheet) instead of cost of goods manufactured, and only the delivered share is received into stock; the rest stays in work in process. At period end run the WIP calculation, the variance calculation and the settlement, set TECO on finished orders, and delete or close orders that will not be produced.',
+    link: 'Show the flagged orders',
+  },
+};
+
 export const HELP = {
   periodCard: {
     title: 'Sales by period',

@@ -12,6 +12,7 @@ import { Popover } from './components/Popover.jsx';
 import { DrillDrawer } from './components/DrillDrawer.jsx';
 import { ChatWidget } from './components/ChatWidget.jsx';
 import { LoadingIndicator } from './components/LoadingIndicator.jsx';
+import { Production } from './components/production/Production.jsx';
 
 /** The application shell: sidebar, the module-aware sticky filter bar, the pages, and the shared overlays (popover, drill-down
     drawer, assistant). It only mounts once the user is signed in (AuthGate). Start-up order is the source's: status, then data, then
@@ -21,6 +22,7 @@ export default function App() {
   const perms = usePermissions();
   const st = useAppState();
   const canSales = perms.canView('sales');
+  const canProduction = perms.canView('production');
   const noDashboards = !perms.isSuperuser && perms.allowedDashboards.length === 0;
 
   useEffect(() => {
@@ -50,9 +52,10 @@ export default function App() {
           <div className="main-in">
             {noDashboards ? <NoAccess /> : (
               <>
-                <FilterBar />
+                {st.page === 'production' && canProduction ? null : <FilterBar />}
                 <LoadingIndicator />
                 {canSales ? <Overview /> : null}
+                {canProduction ? <Production /> : null}
                 {perms.canViewRoute(st.page) ? <ComingSoon /> : null}
                 {perms.canView('data_management') ? <DataManagement /> : null}
                 {perms.isSuperuser ? <Admin /> : null}
@@ -62,7 +65,7 @@ export default function App() {
         </main>
       </div>
       <Popover />
-      {canSales ? <DrillDrawer /> : null}
+      {canSales || canProduction ? <DrillDrawer /> : null}
       {canSales ? <ChatWidget /> : null}
     </>
   );

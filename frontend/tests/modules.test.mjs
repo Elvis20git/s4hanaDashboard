@@ -14,12 +14,14 @@ for (const m of M) {
   assert.equal(typeof m.filters, 'object', `${m.route}: filters`);
   if (m.status === 'soon') assert.ok(m.description, `${m.route}: a soon module has placeholder copy`);
 }
-assert.deepEqual(M.filter(m => m.status === 'soon').map(m => m.route), ['production', 'ar-ap-aging', 'inventory', 'goods-in-transit', 'tax']);
+assert.deepEqual(M.filter(m => m.status === 'soon').map(m => m.route), ['ar-ap-aging', 'inventory', 'goods-in-transit', 'tax']);
 // the status dots and "Data through" belong to Sales only; Data Management and Administration have no period filters
 const sales = M.find(m => m.route === 'overview');
 assert.deepEqual(sales.filters, { period: true, dataThrough: true, statusDots: true });
-assert.deepEqual(M.filter(m => m.filters.statusDots).map(m => m.route), ['overview']);
-assert.deepEqual(M.filter(m => m.filters.dataThrough).map(m => m.route), ['overview']);
+assert.deepEqual(M.filter(m => m.filters.statusDots).map(m => m.route), ['overview', 'production']);   // Production has the same two dots
+// Production is live: it has the period controls, the "Data through" pill and the two status dots
+assert.deepEqual(M.filter(m => m.filters.dataThrough).map(m => m.route), ['overview', 'production']);
+assert.equal(M.find(m => m.route === 'production').status, 'live');
 for (const r of ['data', 'admin']) assert.equal(!!M.find(m => m.route === r).filters.period, false);
 assert.equal(APP_NAME, 'AIF Analytics');
 console.log('module registry: ALL CHECKS PASSED');

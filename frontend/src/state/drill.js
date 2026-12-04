@@ -12,7 +12,7 @@ export const useDrill = () => useSyncExternalStore(subscribe, getDrill);
 // the panel itself; on close, give it back.
 let opener = null;
 export function commitDrill(view, wide = false) {
-  opener = document.activeElement;
+  if (!state.open) opener = document.activeElement;      // moving between levels keeps the original trigger, so closing returns focus to it
   state = { open: true, wide, view, token: state.token + 1 };
   document.body.style.overflow = 'hidden';
   notify();

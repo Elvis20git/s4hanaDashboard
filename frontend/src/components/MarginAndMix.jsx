@@ -4,6 +4,7 @@ import { useAnimCard } from '../hooks/useAnimCard.js';
 import { useAppState, toggleCollapsed } from '../state/store.js';
 import { openProduct } from '../state/drillViews.js';
 import { HelpIcon } from './HelpIcon.jsx';
+import { isYtdRange, rangeLabel } from '../lib/derive.js';
 
 const Html = ({ as: T = 'span', html, ...p }) => <T {...p} dangerouslySetInnerHTML={{ __html: html }} />;
 
@@ -13,6 +14,8 @@ export function MarginAndMix() {
   const st = useAppState();
   const m = useMemo(() => buildMargin(st), [st.data, st.from, st.to]);                  // eslint-disable-line react-hooks/exhaustive-deps
   const c = useMemo(() => buildContribution(st), [st.data, st.tick]);                    // eslint-disable-line react-hooks/exhaustive-deps
+  // The donut follows the selected range: it keeps the "-YTD" name only when that range is the year-to-date preset.
+  const donutTitle = 'Revenue contribution by product' + (isYtdRange(st.data, st.from, st.to) || !st.data ? '-YTD' : ' · ' + rangeLabel(st.data, st.from, st.to));
   const tileRef = useRef(null), donutCardRef = useRef(null), donutRef = useRef(null);
   useAnimCard(tileRef, [m.mgWf && m.mgWf.innerHTML, m.mgPct && m.mgPct.innerHTML]);
   useAnimCard(donutCardRef, [c.donut && c.donut.innerHTML, c.dlegend && c.dlegend.innerHTML]);
@@ -57,7 +60,7 @@ export function MarginAndMix() {
           <Html as="div" className="wf" id="mgWf" html={mi('mgWf')} />
         </div>
         <div className="cbox live rise" ref={donutCardRef} style={{ animationDelay: '.28s' }}>
-          <div className="hd"><div className="t">{c.donutTitle ? c.donutTitle.textContent : 'Revenue contribution by product-YTD'} <HelpIcon k="donutCard" label="ⓘ" /></div><div className="d">Share of net revenue</div></div>
+          <div className="hd"><div className="t">{donutTitle} <HelpIcon k="donutCard" label="ⓘ" /></div><div className="d">Share of net revenue</div></div>
           <div className="donutwrap">
             <svg className="donut" id="donut" viewBox="0 0 200 200" ref={donutRef} onClick={onSegClick} dangerouslySetInnerHTML={{ __html: c.donut ? c.donut.innerHTML : '' }} />
             <div className="dlegend" id="dlegend" onClick={onLegendClick} onMouseOver={onLegendOver} onMouseOut={onLegendOut}

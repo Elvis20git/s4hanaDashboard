@@ -2,7 +2,7 @@ import { MenuButton } from './MenuButton.jsx';
 import { useEffect, useRef } from 'react';
 import { MODULES, APP_NAME } from '../lib/modules.js';
 import { STATUS_COPY, canOpenDataManagement } from '../lib/copy.js';
-import { mLabel } from '../lib/format.js';
+import { fDateTime, mLabel } from '../lib/format.js';
 import { presetsFor, activePresetKey, scopeLabel } from '../lib/derive.js';
 import { buildStatus } from '../lib/views.js';
 import { periodsPopover } from '../lib/periodsView.js';
@@ -45,12 +45,16 @@ export function FilterBar() {
   const provisional = new Set(d ? d.periods.filter(p => p.provisional).map(p => p.period) : []);
   const opts = d ? d.allPeriods.map(p => <option key={p} value={p}>{mLabel(p)}{provisional.has(p) ? ' (open)' : ''}</option>) : null;
 
-  const cls = ['topbar', 'topbar-card', !period && 'no-period', !through && 'no-through', !dots && 'no-dots',
+  // Sales: when the selected source was last read (live SAP or the spreadsheets), top right of the title card
+  const src = st.status && st.status.sources && st.status.sources[st.source];
+  const refreshed = m.route === 'overview' ? fDateTime(src && src.lastRefresh) : '';
+  const cls = ['topbar', 'topbar-card', refreshed && 'has-stamp', !period && 'no-period', !through && 'no-through', !dots && 'no-dots',
     !(period || through || dots) && 'no-filters', stuck && 'stuck', expanded && 'expanded'].filter(Boolean).join(' ');
   return (
     <>
       <div className="bar-sentinel" id="barSentinel" aria-hidden="true" ref={sentinelRef} />
       <div className={cls} id="topBar" ref={barRef}>
+        {refreshed ? <div className="refresh-stamp" title="When the Sales data was last read">Last refresh <b>{refreshed}</b></div> : null}
         <div className="bar-title">
           <div className="bar-h"><MenuButton /><h2 id="barTitle">{m.title}</h2><span className="badge mid" id="barBadge" hidden={!soon}>Coming soon</span></div>
           <div className="sub" id="subTitle">{m.subtitle}</div>

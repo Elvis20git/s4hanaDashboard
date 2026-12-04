@@ -11,7 +11,7 @@ import { closeDrill } from './drill.js';
 import { request } from '../lib/http.js';
 import { getAuth, canViewKey } from '../auth/auth.js';
 
-export const PAGES = ['overview', 'data', 'admin', 'soon'];
+export const PAGES = ['overview', 'production', 'data', 'admin', 'soon'];
 
 /** The route to show for a URL hash: a module route, else Sales (the source's applyModuleBar / go() rule). */
 export function pageFromHash(h) {

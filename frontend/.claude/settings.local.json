@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git *)",
+      "Bash(Get-Content \"C:\\\\Users\\\\100123\\\\OneDrive - AIF Rwanda\\\\Murengerantwari, Elvis\\\\Downloads\\\\update_frontend \\(1\\).patch\")",
+      "Bash(Select-String -Pattern \"dotwrap\\\\.ok|refresh-stamp|has-stamp|drill-h\\\\.ref|iconbtn|dtop|dtitle|dact|crumbs|crumb-step|dotwrap\\\\.warn\\\\.tip|tipsep|rc\\\\.fail|rc \" -Context 2)",
+      "Bash(Select-Object -First 60)",
+      "Bash(python3 *)",
+      "Bash(Remove-Item \"C:\\\\AIF_Dashboards\\\\AIF-VITE\\\\frontend\\\\fix_mojibake.py\", \"C:\\\\AIF_Dashboards\\\\AIF-VITE\\\\frontend\\\\fix_mojibake2.py\", \"C:\\\\AIF_Dashboards\\\\AIF-VITE\\\\frontend\\\\fix_mojibake3.py\" -ErrorAction SilentlyContinue)",
+      "Bash(Write-Output \"Cleaned up\")"
+    ]
+  }
+}

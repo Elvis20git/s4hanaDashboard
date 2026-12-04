@@ -56,6 +56,7 @@ export const setDataTab = tab => set({ dataTab: tab });
 
 /** What a popover footer link does. Re-checks the user's authorization at click time, not only when the link was drawn. */
 export function statusAction(act) {
+  if (act === 'prod:flagged') { import('./prodDrill.js').then(m => m.openFlagged()); return; }      // a Production list, not a Data Management page
   if (!canOpenDataManagement(get().status)) return;
   if (act === 'periods') {
     go('data'); setDataTab('source');

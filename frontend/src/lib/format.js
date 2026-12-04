@@ -69,3 +69,16 @@ export function formatAvgPriceMt(value) {
   const rounded = Math.round(Math.abs(value));
   return (value < 0 && rounded !== 0 ? '-' : '') + '$' + rounded.toLocaleString('en-US') + ' /MT';
 }
+
+/** Average price per kg, two decimal places: 1.51 -> "$1.51 /kg", 2 -> "$2 /kg", 1.5 -> "$1.50 /kg". */
+export function formatAvgPriceKg(value) {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return (value < 0 && r2(Math.abs(value)) !== 0 ? '-' : '') + '$' + dec(Math.abs(value)) + ' /kg';
+}
+
+/** "25 Nov 2026, 00:07" — a timestamp (ISO) in the viewer's local time; '' when there is none. */
+export function fDateTime(iso) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+}
