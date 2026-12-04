@@ -67,6 +67,7 @@ def _build_db():
 
 DATABASES = {'default': _build_db()}
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+FRONTEND_DIR = BASE_DIR.parent / 'frontend' / 'dist'
 USE_TZ = True
 TIME_ZONE = _env('TIME_ZONE', 'Africa/Kigali')
 

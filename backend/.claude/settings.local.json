@@ -20,7 +20,16 @@
       "Bash(pip install *)",
       "PowerShell(New-Item *)",
       "PowerShell(python -c \"import yaml; yaml.safe_load\\(open\\('C:/AIF_Dashboards/AIF-VITE/docker-compose.yml'\\)\\); print\\('YAML valid'\\)\" 2>&1)",
-      "PowerShell(pip install *)"
+      "PowerShell(pip install *)",
+      "Bash(Get-Content \"C:\\\\AIF_Dashboards\\\\AIF-VITE\\\\backend\\\\config\\\\.env\")",
+      "Bash(Select-String -Pattern \"APP_URL|CORS_ALLOWED_ORIGINS|AIF_API_URL|PORT\")",
+      "Bash(Select-Object -First 20)",
+      "Bash(npm --prefix frontend run build)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill *)",
+      "PowerShell(Stop-Process *)",
+      "Bash(Get-Item \"C:\\\\Users\\\\100123\\\\OneDrive - AIF Rwanda\\\\Murengerantwari, Elvis\\\\Downloads\\\\update_backend \\(1\\).patch\")",
+      "Bash(Select-Object Length)"
     ]
   }
 }

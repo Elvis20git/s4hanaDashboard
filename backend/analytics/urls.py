@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from .production import views as production_views
 from .auth import admin_views, views as auth_views
 
 urlpatterns = [
@@ -29,6 +30,14 @@ urlpatterns = [
     path('api/periods', views.periods),
     path('api/periods/<str:period>/reload', views.period_reload),
     path('api/periods/<str:period>/status', views.period_status_set),
+    path('api/production/data', production_views.data),
+    path('api/production/order/<str:order_id>', production_views.order),
+    path('api/production/periods', production_views.periods),
+    path('api/production/report.xlsx', production_views.report_xlsx),
+    path('api/production/breakdown/ytd', production_views.breakdown_ytd),
+    path('api/production/breakdown/month/<str:ym>', production_views.breakdown_month),
+    path('api/production/breakdown/order/<str:order_id>', production_views.breakdown_order),
+    path('api/production/breakdown/order/<str:order_id>/cost-details', production_views.breakdown_cost_details),
     path('api/spreadsheet/load', views.spreadsheet_load),
     path('api/load-history', views.load_history),
     path('api/chat', views.chat),

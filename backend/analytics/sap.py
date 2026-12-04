@@ -17,6 +17,9 @@ SERVICES = {
     'journal': '/sap/opu/odata/sap/YY1_AIF_JOURNAL_REV_CDS',
     'product': '/sap/opu/odata/sap/API_PRODUCT_SRV',
     'bp': '/sap/opu/odata/sap/API_BUSINESS_PARTNER',
+    'matdoc': '/sap/opu/odata/sap/API_MATERIAL_DOCUMENT_SRV',                    # Production module: goods issues / receipts of process orders (261 262 101 102 531 532)
+    'processOrder': '/sap/opu/odata/sap/API_PROCESS_ORDER_2_SRV',                 # Production module: order header / item / status
+    'procConfirmation': '/sap/opu/odata/sap/API_PROC_ORDER_CONFIRMATION_2_SRV',   # Production module: actual start date
 }
 
 

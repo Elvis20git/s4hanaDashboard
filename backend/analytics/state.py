@@ -10,11 +10,13 @@ from . import datacache
 from .periods import _ym, effective_cfg, get_period_statuses, month_range, window_end
 from .pipeline.build import build
 from .pipeline.spreadsheet import build_from_files
+from .production import build as production_build, cache as production_cache
 
 state = {
     'api': {'data': None, 'error': None, 'lastRefresh': None, 'refreshing': False, 'warming': False, 'log': [], 'periodLoadedAt': {},
             'periodErrors': {}, 'progress': None, 'fromCache': False, 'cachedAt': None},
     'spreadsheet': {'data': None, 'error': None, 'lastRefresh': None, 'loadHistory': [], 'periodLoadedAt': {}, 'periodErrors': {}},
+    'production': {'data': None, 'error': None, 'lastRefresh': None, 'periodLoadedAt': {}, 'periodErrors': {}, 'fromCache': False, 'cachedAt': None},
     'connection': {'ok': None, 'checkedAt': None, 'detail': None},
 }
 _refresh_lock = threading.Lock()
@@ -70,6 +72,39 @@ def period_statuses(src='api', now=None):
     frm = d.get('from') or CFG['PERIOD_FROM']
     return get_period_statuses(lines=d.get('lines') or [], frm=frm, now=now, cfg=effective_cfg(CFG), controls=d.get('controls'), frozen=d.get('frozen'),
                                loaded_at=s.get('periodLoadedAt'), errors=s.get('periodErrors'))
+
+
+def production_period_statuses(now=None):
+    """Production's statuses come from the SAME helper as Sales. A "line" here is an order, dated by the month its output (or, with none,
+    its plan) falls in; months with no order at all but inside the loaded range count as loaded (loaded_empty)."""
+    s = state['production']
+    d = s['data'] or {}
+    frm = d.get('from') or CFG['PERIOD_FROM']
+    lines = [{'period': (o['qd'] if o['aq'] > 0 else o['bf'])[5:7] + '.' + (o['qd'] if o['aq'] > 0 else o['bf'])[:4],
+              'revenueUsd': o['ac'] or 0, 'itemResolved': True} for o in d.get('orders') or []]
+    loaded = set(s.get('periodLoadedAt') or {})
+    return get_period_statuses(lines=lines, frm=frm, now=now, cfg=effective_cfg(CFG), loaded_at=s.get('periodLoadedAt'), errors=s.get('periodErrors'),
+                               loaded_empty=loaded)
+
+
+def load_production(log=None, progress=None, mode=None, reason='refresh'):
+    """Read every process order from SAP (read-only), store, cache. Independent of Sales: a failure here never touches the Sales data."""
+    pr, api = state['production'], state['api']
+    log = log or api['log'].append
+    try:
+        data = production_build.build(log=log, mode=mode, progress=progress)
+        pr['data'], pr['error'] = data, None
+        pr['lastRefresh'] = iso_now()
+        pr['periodLoadedAt'] = {m: pr['lastRefresh'] for m in month_range(data['from'][:7], data['asOf'][:7])}
+        pr['periodErrors'], pr['fromCache'], pr['cachedAt'] = {}, False, None
+        try:
+            production_cache.save(data, {'lastRefresh': pr['lastRefresh'], 'periodLoadedAt': pr['periodLoadedAt'], 'reason': reason})
+        except Exception as e:
+            log('production cache not saved: ' + redact(str(e)))
+    except Exception as e:
+        pr['error'] = redact(str(e) or repr(e))
+        pr['periodErrors'] = {m: pr['error'] for m in month_range(CFG['PERIOD_FROM'][:7], (pr['data'] or {}).get('asOf', iso_now())[:7])}
+        log('production load FAILED: ' + pr['error'])
 
 
 def _scope_months():
@@ -131,6 +166,14 @@ def _run(reason):
         api['periodErrors'] = {r['period']: api['error'] for r in period_statuses('api')['rows'] if r['closeStatus'] == 'Closed'}
         api['progress']['phase'] = 'error'
     finally:
+        try:
+            if not FIXTURE_DATASET:
+                phase = api['progress']['phase']
+                _progress('phase', 'production', 'running')
+                load_production(progress=_progress, mode=api['progress']['mode'], reason=reason)
+                api['progress']['phase'] = phase if phase in ('done', 'error') else 'done'
+        except Exception as e:           # production must never break the Sales load
+            state['production']['error'] = redact(str(e) or repr(e))
         api['progress']['finishedAt'] = iso_now()
         api['refreshing'] = False
         _refresh_lock.release()
@@ -186,6 +229,23 @@ def _find_default_files():
     return out
 
 
+def _load_production_alone(reason):
+    """Claim the single loader for a production-only load (progress is shown by the same indicator)."""
+    api = state['api']
+    if not _refresh_lock.acquire(blocking=False):
+        return
+    try:
+        api['refreshing'] = True
+        api['progress'] = {'phase': 'production', 'mode': CFG.get('LOAD_MODE') or 'concurrent', 'reason': reason, 'startedAt': iso_now(), 'finishedAt': None,
+                           'total': 1, 'done': 0, 'journal': 'pending', 'periods': {}}
+        load_production(progress=_progress, reason=reason)
+        api['progress']['phase'] = 'done'
+    finally:
+        api['progress']['finishedAt'] = iso_now()
+        api['refreshing'] = False
+        _refresh_lock.release()
+
+
 def warm_up():
     """Open with every closed period loaded. First run: load them all from SAP (the UI shows "Loading data…") and cache the result.
     Later runs: open from that cache at once and read nothing from SAP until Refresh — except a month that has closed since the cache
@@ -194,12 +254,15 @@ def warm_up():
     api = state['api']
     api['warming'] = True
     try:
-        try:
-            load_spreadsheets(_find_default_files())
-            print('  spreadsheet source loaded')
-        except Exception as e:
-            state['spreadsheet']['error'] = redact(str(e))
-            print('  spreadsheet source failed:', state['spreadsheet']['error'])
+        # Nothing is read from Excel at start-up: Sales and Production come from the SAP API (or its disk cache). The spreadsheet source is
+        # an explicit, steward-triggered load only. SPREADSHEET_AUTOLOAD=1 restores the old start-up read (default off).
+        if str(CFG.get('SPREADSHEET_AUTOLOAD') or '0') == '1':
+            try:
+                load_spreadsheets(_find_default_files())
+                print('  spreadsheet source loaded (SPREADSHEET_AUTOLOAD=1)')
+            except Exception as e:
+                state['spreadsheet']['error'] = redact(str(e))
+                print('  spreadsheet source failed:', state['spreadsheet']['error'])
         if FIXTURE_DATASET:
             try:
                 data = json.loads(Path(FIXTURE_DATASET).read_text(encoding='utf-8'))
@@ -210,6 +273,12 @@ def warm_up():
                 api['error'] = redact(str(e))
                 print('  fixture load failed:', api['error'])
             return
+        pc = production_cache.load()
+        if pc:
+            pdata, pmeta = pc
+            state['production'].update(data=pdata, error=None, lastRefresh=pmeta.get('lastRefresh'), fromCache=True, cachedAt=pmeta.get('savedAt'),
+                                       periodLoadedAt=pmeta.get('periodLoadedAt') or {}, periodErrors={})
+            print(f"  production dataset opened from cache (saved {pmeta.get('savedAt')})")
         cached = datacache.load()
         if cached:
             data, meta = cached
@@ -225,6 +294,8 @@ def warm_up():
             return
         missing = [r['label'] for r in period_statuses('api')['rows'] if r['closeStatus'] == 'Closed' and r['loaded'] == 'No'] if cached else []
         if cached and not missing:
+            if not pc:                     # Sales is cached but production never loaded (first start after it was added)
+                _load_production_alone('startup: first production load')
             return
         print('  SAP connection OK — ' + (f"loading newly closed period(s): {', '.join(missing)}" if cached else 'first load, building live dataset…'))
         refresh_api(reason='startup' if not cached else 'startup: newly closed ' + ', '.join(missing))
