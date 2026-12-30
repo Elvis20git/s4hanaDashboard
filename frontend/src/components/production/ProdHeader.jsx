@@ -1,5 +1,7 @@
 ﻿import { useEffect } from 'react';
 import { MenuButton } from '../MenuButton.jsx';
+import { FilterSheet } from '../FilterSheet.jsx';
+import { usePhone } from '../../hooks/usePhone.js';
 import { APP_NAME } from '../../lib/modules.js';
 import { canOpenDataManagement } from '../../lib/copy.js';
 import { periodsPopover } from '../../lib/periodsView.js';
@@ -15,7 +17,7 @@ const STATUSES = [['all', 'All statuses'], ['TECO', 'Technically complete'], ['R
     status dots on the first row; Year / Month / From / To / Product / Category / Status / Process order / Unit / Reset below; chips for
     the active filters. Presets are relative to the last REPORTED day (the last day of the latest closed period). */
 export function ProdHeader() {
-  const st = useAppState(), s = useProd(), d = s.data;
+  const st = useAppState(), s = useProd(), d = s.data, phone = usePhone();
   useEffect(() => { document.title = `Production · ${APP_NAME}`; }, []);
   const through = reportedThrough(d), start = dataStart(d), today = d ? d.meta.asOf : undefined;
   const years = d ? Array.from({ length: +today.slice(0, 4) - +start.slice(0, 4) + 1 }, (_, i) => String(+start.slice(0, 4) + i)) : [];
@@ -39,14 +41,7 @@ export function ProdHeader() {
   if (s.status !== 'all') chips.push(['Status: ' + (STATUSES.find(x => x[0] === s.status) || [])[1], () => setProdFilter({ status: 'all' })]);
   if (s.order) chips.push(['Order contains ' + s.order, () => setProdFilter({ order: '' })]);
   if (d && s.kind !== 'ytd') chips.push(['Period: ' + windowLabel(s.kind, s.from, s.to, s.year), () => setProdKind('ytd')]);
-  return (
-    <header className="cbox prod-top" id="topBar">
-      {refreshed ? <div className="refresh-stamp" title="When the production data was last read from SAP">Last refresh <b>{refreshed}</b></div> : null}
-      <div className="prod-top-row">
-        <div className="prod-title">
-          <div className="prod-title-h"><MenuButton /><h2 id="barTitle">Production</h2></div>
-          <div className="sub">Volume, plan achievement and actual production cost from S/4HANA · finished goods</div>
-        </div>
+  const topR = (
         <div className="prod-top-r">
           <div className="seg" role="group" aria-label="Channel">
             {SCOPES.map(([v, l, t]) => <button key={v} type="button" title={t} className={s.scope === v ? 'on' : ''} aria-pressed={s.scope === v} onClick={() => setProdFilter({ scope: v, product: 'all' })}>{l}</button>)}
@@ -70,7 +65,8 @@ export function ProdHeader() {
           <button type="button" className="dotwrap warn" id="warnDot" aria-haspopup="dialog" aria-expanded="false" {...dotProps(dots.warn)}><i className="sdot" /></button>
           <button type="button" className="dotwrap bad" id="errDot" aria-haspopup="dialog" aria-expanded="false" {...dotProps(dots.err)}><i className="sdot" /></button>
         </div>
-      </div>
+  );
+  const filt = (
       <div className="prod-filters" role="region" aria-label="Filters">
         <label className="prod-f"><span className="lbl">Year</span>
           <select className="sel" value={s.year || ''} disabled={!d} onChange={e => setProdYM(e.target.value, s.kind === 'ym' ? s.month : 'all')}>{years.map(y => <option key={y}>{y}</option>)}</select></label>
@@ -93,6 +89,19 @@ export function ProdHeader() {
           <div className="seg sm" role="group" aria-label="Unit">{['MT', 'KG'].map(v => <button key={v} type="button" className={s.unit === v ? 'on' : ''} aria-pressed={s.unit === v} onClick={() => setProdView({ unit: v })}>{v}</button>)}</div></div>
         <button type="button" className="btn" onClick={resetProdFilters} disabled={!d}>Reset filters</button>
       </div>
+  );
+  const sheetSummary = d ? windowLabel(s.kind, s.from, s.to, s.year) : '';
+  return (
+    <header className="cbox prod-top" id="topBar">
+      {refreshed ? <div className="refresh-stamp" title="When the production data was last read from SAP">Last refresh <b>{refreshed}</b></div> : null}
+      <div className="prod-top-row">
+        <div className="prod-title">
+          <div className="prod-title-h"><MenuButton /><h2 id="barTitle">Production</h2></div>
+          <div className="sub">Volume, plan achievement and actual production cost from S/4HANA · finished goods</div>
+        </div>
+        {phone ? <FilterSheet summary={sheetSummary} count={chips.length} onReset={resetProdFilters} title="Filters">{topR}{filt}</FilterSheet> : topR}
+      </div>
+      {phone ? null : filt}
       {chips.length ? <div className="prod-chips" aria-live="polite">{chips.map(([t, rm]) => <span key={t} className="prod-chip">{t}<button type="button" aria-label={`Remove filter ${t}`} onClick={rm}>×</button></span>)}</div> : null}
     </header>
   );

@@ -1,0 +1,11 @@
+/* Offline presentation only (imported by lib/demo/fonts.js, which only the demo build loads), so the normal stylesheet and the normal JSX are untouched.
+   - the DEMO DATA badge: next to "Last refresh" and on the "Data through" pill (text from the seed manifest: --demo-badge, set by vite.demo.config.js)
+   - hidden in the demo: the filters that cannot be pre-computed (From / To dates, Product, Category, Status, Process order), the Excel report
+     download (built by the server), Sign out (there is no session) */
+.refresh-stamp::before,#dataThroughPill::after{content:var(--demo-badge,'DEMO DATA');display:inline-block;padding:1px 7px;border-radius:999px;background:var(--color-gold-soft);border:1px solid var(--color-gold-line);color:var(--color-gold-ink);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.refresh-stamp::before{margin-right:8px}
+.refresh-stamp::after{content:' \00b7  refresh disabled'}
+#dataThroughPill::after{margin-left:8px;padding:0 6px}
+.prod-filters>label.prod-f:nth-child(n+3):nth-child(-n+8){display:none}
+.prod-sku .prod-tools .btn:nth-child(2){display:none}
+#signOutBtn{display:none}

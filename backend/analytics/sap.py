@@ -13,10 +13,15 @@ AUTH = 'Basic ' + base64.b64encode(f"{CFG.get('SAP_USER')}:{CFG.get('SAP_PASS')}
 SERVICES = {
     'billing': '/sap/opu/odata/sap/API_BILLING_DOCUMENT_SRV',
     'delivery': '/sap/opu/odata/sap/API_INBOUND_DELIVERY_SRV;v=0002',
+    'outbound': '/sap/opu/odata/sap/API_OUTBOUND_DELIVERY_SRV;v=0002',           # Goods in transit: customer of an outgoing consignment (SAP_COM_0106)
     'orderBatch': '/sap/opu/odata/sap/YY1_AIF_ORDER_BATCH_CDS',
     'journal': '/sap/opu/odata/sap/YY1_AIF_JOURNAL_REV_CDS',
     'product': '/sap/opu/odata/sap/API_PRODUCT_SRV',
     'bp': '/sap/opu/odata/sap/API_BUSINESS_PARTNER',
+    'stockValue': '/sap/opu/odata/sap/YY1_AIF_STOCK_VALUE_CDS',                   # Inventory module: stock quantity and value by material / plant / location / batch / stock type
+    'batch': '/sap/opu/odata/sap/API_BATCH_SRV',                                  # Inventory module: batch master (manufacture date, shelf-life expiry, restricted use)
+    'openItems': '/sap/opu/odata/sap/YY1_AIF_OPEN_ITEMS_CDS',                     # AR / AP aging module: customer and supplier line items, cleared and open
+    'purchaseOrder': '/sap/opu/odata4/sap/api_purchaseorder_2/srvd_a2x/sap/purchaseorder/0001',   # Goods in transit: purchase orders (OData V4)
     'matdoc': '/sap/opu/odata/sap/API_MATERIAL_DOCUMENT_SRV',                    # Production module: goods issues / receipts of process orders (261 262 101 102 531 532)
     'processOrder': '/sap/opu/odata/sap/API_PROCESS_ORDER_2_SRV',                 # Production module: order header / item / status
     'procConfirmation': '/sap/opu/odata/sap/API_PROC_ORDER_CONFIRMATION_2_SRV',   # Production module: actual start date
@@ -73,6 +78,8 @@ def get_json(service, entity_set, params=None):
         j = json.loads(body)
     except ValueError:
         raise SapError('Response was not JSON (check entity set name)', url=url) from None
+    if isinstance(j, dict) and isinstance(j.get('value'), list):           # OData V4 (purchase orders): same shape as V2 for the callers
+        return {'results': j['value'], '__count': j.get('@odata.count')}
     return j.get('d', j) if isinstance(j, dict) else j
 
 

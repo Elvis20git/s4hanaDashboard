@@ -4,6 +4,10 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@source not "../lib/demo";
+@source not "../../tools/demo";
+@source not "../../tools/build_demo.mjs";
+@source not "../../vite.demo.config.js";            /* the offline-presentation code and tooling are not scanned for utility classes (keeps the normal stylesheet unchanged) */
 @import "./components.css";
 
 /* Design tokens — ported verbatim from the source's :root block (which were themselves ported from the production
@@ -51,7 +55,49 @@
   --font-display: 'Space Grotesk', sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  /* Surface ramp + tints that used to be hard-coded in the stylesheets (so the dark theme can swap them) */
+  --color-card-2: #FAFCFB;
+  --color-card-3: #F1F5F3;
+  --color-card-4: #E9EFEC;
+  --color-edge: #CBD8D1;
+  --color-edge-2: #CFE3D8;
+  --color-gold-tx: #9A6E1E;
+  --color-gold-soft-2: #F2E4C6;
+  --color-gold-wash: #FBF3E3;
+  --color-clay-tx: #A2402E;
+  --color-clay-line: #EBCFC7;
+  --color-blue-tx: #3E5E80;
+  --color-blue-soft: #E7EEF5;
+  --color-ok-soft: #D8F3E3;
+  --color-ok-tx: #0E6B3C;
+  --color-grp-a: #FBF6EA;
+  --color-grp-b: #F3E8D2;
+  --color-grp-c: #DCEBE2;
+  --color-scrim: rgba(12,22,19,.5);
+  --cat-rm:#1E4A35; --cat-pkg:#3E9468; --cat-fg:#8FCDA8; --cat-spr:#D9A441; --cat-git:#6E8B9E; --cat-oth:#B0BAB5;
   /* Elevation */
   --shadow-card: 0 1px 2px rgba(12,22,19,.04), 0 10px 30px -14px rgba(12,22,19,.14);
   --shadow-lift: 0 2px 6px rgba(12,22,19,.06), 0 26px 50px -24px rgba(12,22,19,.30);
 }
+
+/* ---------- Dark theme: the same tokens, re-valued. Chosen by the user (Light / Dark / System) and applied on <html data-theme>. ---------- */
+:root{color-scheme:light}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --color-canvas:#0A100E; --color-card:#121C18; --color-card-2:#16221D; --color-card-3:#1B2A24; --color-card-4:#223530;
+  --color-line:#26362F; --color-line-2:#1E2C26; --color-edge:#3A4F46; --color-edge-2:#2D463B;
+  --color-tx:#E7EFEB; --color-tx-2:#A7B8B0; --color-tx-3:#7F9189;
+  --color-green:#34936A; --color-green-d:#2A7A58; --color-mint:#5CC095;
+  --color-green-soft:#173027; --color-green-glow:#1E3F33;
+  --color-gold:#D9A441; --color-gold-soft:#2B2414; --color-gold-ink:#E9C77E; --color-gold-line:#4B3C1F; --color-gold-tx:#E2B866;
+  --color-gold-soft-2:#3A3019; --color-gold-wash:#2F2917; --color-amber:#D9A441;
+  --color-clay:#E27B63; --color-clay-soft:#3A211B; --color-clay-tx:#F2A592; --color-clay-line:#5C3329;
+  --color-blue-tx:#8DB4DC; --color-blue-soft:#1A2A3B; --color-ok-soft:#173A29; --color-ok-tx:#7FDDA8;
+  --color-grp-a:#241F12; --color-grp-b:#2E2716; --color-grp-c:#183026; --color-scrim:rgba(0,0,0,.66);
+  --cat-rm:#7FA83A; --cat-pkg:#3E9468; --cat-fg:#8FCDA8; --cat-spr:#D9A441; --cat-git:#7FA0B8; --cat-oth:#8C9A93;
+  --color-ink:#08100D; --color-ink-2:#101D18;
+  --shadow-card:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+  --shadow-lift:0 2px 6px rgba(0,0,0,.5),0 26px 50px -24px rgba(0,0,0,.8);
+}
+:root[data-theme="dark"] .rail{border-right:1px solid var(--color-line)}
+:root[data-theme="dark"] img,:root[data-theme="dark"] .ms-logo{filter:none}

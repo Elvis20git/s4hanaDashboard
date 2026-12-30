@@ -4,6 +4,7 @@ import { openOrders, skuCsv } from '../../state/prodDrill.js';
 import { usePermissions } from '../../auth/auth.js';
 import { CAT_COLOR, CH_COLOR, fMoney, fPer, fQty, monthsNewestFirst } from '../../lib/productionView.js';
 import { HelpIcon } from '../HelpIcon.jsx';
+import { Cx } from '../Collapsible.jsx';
 
 const dash = '-';
 
@@ -16,7 +17,7 @@ function download(name, blob) {
 /** Section 2 – Products by SKU, product x month (Quantity + cost), in the layout of "AIF Production Report.xlsx". */
 export function ProdSku() {
   const s = useProd(), d = s.data, u = s.unit, { canExport } = usePermissions();
-  const [closed, setClosed] = useState(() => new Set());
+  const [opened, setOpened] = useState(() => new Set());                 // collapsed by default: the user expands B2B / B2C
   const [busy, setBusy] = useState(false);
   const sku = d && d.sku;
   const chSub = d ? d.rules.channels : {};
@@ -36,7 +37,7 @@ export function ProdSku() {
         </Fragment>
       ); })}
     </>);
-  const toggle = ch => setClosed(c => { const n = new Set(c); n.has(ch) ? n.delete(ch) : n.add(ch); return n; });
+  const toggle = ch => setOpened(c => { const n = new Set(c); n.has(ch) ? n.delete(ch) : n.add(ch); return n; });
   const onXlsx = async () => {
     setBusy(true);
     try {
@@ -56,7 +57,7 @@ export function ProdSku() {
           {canExport ? <button type="button" className="btn" disabled={busy} onClick={onXlsx}>{busy ? 'Preparing…' : 'Download Excel report'}</button> : null}
         </div>
       </div>
-      <div className="scroll prod-scroll" style={{ maxHeight: 'none' }}>
+      <Cx max={340} className="scroll prod-scroll" style={{ maxHeight: 'none' }}>
         <table className="tbl prod-sku-tbl" aria-label="Products by SKU and month">
           <thead>
             <tr className="gh"><th className="blank" /><th colSpan="2">{totLabel}</th>{newestFirst.map(i => <th key={sku.keys[i]} colSpan="2">{sku.labels[i]}</th>)}</tr>
@@ -65,9 +66,9 @@ export function ProdSku() {
           <tbody>
             {['B2B', 'B2C'].map(ch => {
               const rs = sku.rows.filter(r => r.ch === ch); if (!rs.length) return null;
-              const g = sku.groups[ch], isClosed = closed.has(ch);
+              const g = sku.groups[ch], isClosed = !opened.has(ch);
               return (<Fragment key={ch}>{[
-                <tr key={ch} className="grp"><td onClick={() => toggle(ch)} role="button" tabIndex={0} aria-expanded={!isClosed} onKeyDown={e => { if (e.key === 'Enter') toggle(ch); }}><span className="car">{isClosed ? '▸' : '▾'}</span> <b>{ch}</b> <span className="cnt">{rs.length}</span><div className="sub grp-sub">{chSub[ch]}</div></td>{cells(g, `Total ${ch}`)}</tr>,
+                <tr key={ch} className="grp"><td onClick={() => toggle(ch)} role="button" tabIndex={0} aria-expanded={!isClosed} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(ch); } }}><span className="car">{isClosed ? '▸' : '▾'}</span> <b>{ch}</b> <span className="cnt">{rs.length}</span><div className="sub grp-sub">{chSub[ch]}</div></td>{cells(g, `Total ${ch}`)}</tr>,
                 ...(isClosed ? [] : rs.map(r => (
                   <tr key={r.m}><td><div className="pn"><i style={{ background: CAT_COLOR[r.c] || '#999' }} /><div>{r.d}<div className="sub">SKU {r.m} · {r.c}</div></div></div></td>{cells(r, r.d)}</tr>))),
               ]}</Fragment>);
@@ -76,7 +77,7 @@ export function ProdSku() {
             <tr className="pu"><td>Cost per {u}</td><td /><td className="num">{perMt(sku.total)}</td>{newestFirst.map(i => { const c = sku.total.months[i]; return <Fragment key={sku.keys[i]}><td /><td className="num">{c.q && c.v ? fPer(c.v, c.q, u) : dash}</td></Fragment>; })}</tr>
           </tbody>
         </table>
-      </div>
+      </Cx>
     </div>
   );
 }
@@ -96,7 +97,7 @@ export function ProdStatus() {
     <div className="cbox rise">
       <div className="hd"><div className="t">Orders by status <HelpIcon title="Orders by status" body="Process orders by system status. Open = planned minus delivered on orders that are not technically complete." label="ⓘ" ariaLabel="About orders by status" /></div>
         <div className="d">Orders planned or delivered in the reported period</div></div>
-      <div className="scroll" style={{ maxHeight: 'none' }}>
+      <Cx max={300} className="scroll" style={{ maxHeight: 'none' }}>
         <table className="tbl" aria-label="Orders by status">
           <thead><tr className="gh"><th /><th>Orders</th><th colSpan="3">Quantity ({u})</th></tr><tr><th>Status</th><th>Count</th><th>Planned</th><th>Delivered</th><th>Open</th></tr></thead>
           <tbody>
@@ -114,7 +115,7 @@ export function ProdStatus() {
             {rows && !rows.length ? <tr><td colSpan="5" className="empty-state">No orders for this selection</td></tr> : null}
           </tbody>
         </table>
-      </div>
+      </Cx>
     </div>
   );
 }

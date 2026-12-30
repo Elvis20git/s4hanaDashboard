@@ -23,3 +23,8 @@ backend/seed/users.local.json
 backend/db.sqlite3
 backend/.jwt_secret.local
 backend/config/Live API and Credentials.txt
+
+# Offline presentation pack (built by frontend/tools/build_demo.mjs) and its generated seed bundle
+prod_presentation/
+frontend/dist-demo/
+frontend/src/lib/demo/seed.generated.js

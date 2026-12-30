@@ -14,7 +14,7 @@ const COLS = [
 /** Section 4 – the process-order register: every order in the selection (open periods included, flagged), sortable and searchable. */
 export function ProdRegister() {
   const s = useProd(), d = s.data, u = s.unit, { canExport } = usePermissions();
-  const [q, setQ] = useState(''), [sort, setSort] = useState({ k: 'qd', dir: -1 }), [limit, setLimit] = useState(60);
+  const [q, setQ] = useState(''), [sort, setSort] = useState({ k: 'qd', dir: -1 }), [limit, setLimit] = useState(() => (window.matchMedia('(max-width:760px)').matches ? 10 : 60));
   const orders = d ? d.orders : null;
   const rows = useMemo(() => {
     const col = COLS.find(c => c.k === sort.k) || {};

@@ -214,7 +214,7 @@ Let `ps = data.periods` (sorted ascending, within the selected window), `last = 
 | CM inner bar | Chart | `fgCm = p.groups.fg.cm`; drawn only if `fgCm > 0`; height `max(1, fgCm / max × plotHeight)` | `views.js:316-322` | **Finished Goods CM**, same scale as revenue |
 | QTY line / dots | Chart | per period `q = p.groups.fg.qtyMt` (skip null); y-scale min..max of q mapped to 20%–80% of plot (flat at 50% if min = max); line broken across gaps (non-consecutive indexes) | `views.js:337-356` | FG quantity only |
 | QTY pills | Under month label | `q != null && finite && q != 0 ? "1,234.5 MT" : "—"`; if widest text does not fit the slot (`maxChars×5.8+12 > columnWidth+gap`) all switch to `"x.xxK MT"` when `|q| ≥ 1000` | `views.js:357-372` | `toLocaleString('en-US', 1 dp)` |
-| Tooltip (hover) | Chart | Revenue (B2B/B2C) `formatMoneyCompact(fg.revenue)`; Variable cost `formatMoneyCompact(fg.cogm) (fmtPct(fg.cogmPct))`; CM `formatMoneyCompact(fg.cm) (fmtPct(fg.cmPct))`; QTY `fg.qtyMt` (1 dp); Avg price `formatAvgPriceKg(fgAvgKg(p))`; "QTY vs prev. month" `(q − prevQ)/|prevQ|×100` only if the previous *array element* has non-zero FG qty | `chartTip.js:11-23` | "prev. month" = previous element of the window array, not necessarily the previous calendar month. Includes "· open period" tag |
+| Tooltip (hover) | Chart | Revenue (B2B/B2C) `formatMoneyCompact(fg.revenue)`; Variable cost `formatMoneyCompact(fg.cogm) (fmtPct(fg.cogmPct))`; CM `formatMoneyCompact(fg.cm) (fmtPct(fg.cmPct))`; QTY `fg.qtyMt` (1 dp); Avg price `formatAvgPriceMt(fgAvgMt(p))`; "QTY vs prev. month" `(q − prevQ)/|prevQ|×100` only if the previous *array element* has non-zero FG qty | `chartTip.js:11-23` | "prev. month" = previous element of the window array, not necessarily the previous calendar month. Includes "· open period" tag |
 
 ### 2.3 Month-by-Month Comparison list — `views.js:383-410`
 
@@ -279,7 +279,7 @@ CM definition (as coded): `cmUsd(line) = round2(revenueUsd − cogmUsd)`; `cogmU
 | Legend group % | `(group.rev / tot × 100).toFixed(1) + '%'`; "Other" category % = `bl.rev / tot × 100` | `views.js:605-615` | |
 | Segment tooltip (FG) | `Revenue fmtUSD · pctOf(total) · CM fmtUSD (fmtPct(cmPct))`; Others: `CM not reported for Others` | `views.js:575-579` | `p.cm/p.cmPct` are the product's own (all-period) figures |
 
-### 2.8 Profitability by product table — `views.js:626-637`
+### 2.8 Gross Profit by product table — `views.js:626-637`
 
 Rows: **all products** in `data.products` (flat, FG and Other together), sorted by revenue desc. Columns: Product, Qty (MT), Revenue, VC, CM, CM %.
 
@@ -553,7 +553,7 @@ Per-period (revenue / FG revenue / qty MT / FG qty / VC / CM / FG CM % / lines):
 | Month-list Sep MoM (FG) | prior period from `allPeriods` = 08.2026: `(2,662,998.22 − 1,593,017.23)/1,593,017.23 = +67.2 %` |
 | Sections | FG 8 products / 7 customers · Other 4 products / 9 customers |
 | Top product | 11000013 907,277.09; then 11000018 638,392.67; 11000033 614,233.80; 11000012 279,876.30 |
-| Donut | FG share 97.7 % |
+| Donut | selected range 09.2026 | `Sep 2026` |
 
 ### Scenario 3 — Mid-year range: `from=03.2026&to=05.2026`
 
@@ -584,7 +584,7 @@ Per-period (revenue / FG revenue / qty MT / FG qty / VC / CM / FG CM % / lines):
 | Total | revenue 1,639,793.99 · qty 1,096.76 · VC 1,219,335.98 · CM 420,458.01 · CM % 25.64 · lines 51 |
 | Counts | documents 39 · batches 12 · orders 22 · products 1 · customers 1 |
 | Sep | revenue 614,233.80 · qty 401.46 · CM 29.23 % · MoM +102.7 % |
-| Avg price (Sep, FG) | 1.530 |
+| Avg price (Sep, FG) | $1,530 /MT |
 
 ### Scenario 6 (drill sample) — one document and its batch
 

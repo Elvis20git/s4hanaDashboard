@@ -5,6 +5,7 @@ import { useAppState, toggleCollapsed } from '../state/store.js';
 import { openProduct } from '../state/drillViews.js';
 import { HelpIcon } from './HelpIcon.jsx';
 import { isYtdRange, rangeLabel } from '../lib/derive.js';
+import { Cx } from './Collapsible.jsx';
 
 const Html = ({ as: T = 'span', html, ...p }) => <T {...p} dangerouslySetInnerHTML={{ __html: html }} />;
 
@@ -63,7 +64,7 @@ export function MarginAndMix() {
           <div className="hd"><div className="t">{donutTitle} <HelpIcon k="donutCard" label="ⓘ" /></div><div className="d">Share of net revenue</div></div>
           <div className="donutwrap">
             <svg className="donut" id="donut" viewBox="0 0 200 200" ref={donutRef} onClick={onSegClick} dangerouslySetInnerHTML={{ __html: c.donut ? c.donut.innerHTML : '' }} />
-            <div className="dlegend" id="dlegend" onClick={onLegendClick} onMouseOver={onLegendOver} onMouseOut={onLegendOut}
+            <Cx max={260} label="items" className="dlegend" id="dlegend" onClick={onLegendClick} onMouseOver={onLegendOver} onMouseOut={onLegendOut}
               onFocus={e => { const g = e.target.closest('.dlg'); if (g) hl(g.dataset.hl); }} onBlur={e => { if (e.target.closest('.dlg')) hl(null); }}
               dangerouslySetInnerHTML={{ __html: c.dlegend ? c.dlegend.innerHTML : '' }} />
           </div>
@@ -75,7 +76,7 @@ export function MarginAndMix() {
       </div>
       <div className="cbox rise" style={{ animationDelay: '.34s' }}>
         <div className="hd"><div className="t">Gross Profit by product-YTD</div><div className="d" id="profDetail">{c.profDetail ? c.profDetail.textContent : 'Click a row for the waterfall'}</div></div>
-        <div className="prof-body"><table className="tbl" id="profTbl" onClick={onRowClick} dangerouslySetInnerHTML={{ __html: c.profTbl ? c.profTbl.innerHTML : '' }} /></div>
+        <Cx max={300} className="prof-body"><table className="tbl" id="profTbl" onClick={onRowClick} dangerouslySetInnerHTML={{ __html: c.profTbl ? c.profTbl.innerHTML : '' }} /></Cx>
       </div>
     </>
   );

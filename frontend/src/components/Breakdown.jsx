@@ -4,6 +4,7 @@ import { fitBreakdownTable, setStickyHead } from '../lib/fitTable.js';
 import { useAppState, toggleCollapsed } from '../state/store.js';
 import { openProduct, openCustomer } from '../state/drillViews.js';
 import { HelpIcon } from './HelpIcon.jsx';
+import { Cx } from './Collapsible.jsx';
 
 /** A grouped Month|YTD table card. The markup is the source's table builder; group toggles and row clicks are delegated; after each
     markup change the columns are re-fitted to the card width and the sticky group rows re-anchored under the header. */
@@ -15,7 +16,7 @@ function BreakdownTable({ id, html, onRow }) {
     if (g) { e.stopPropagation(); toggleCollapsed(g.dataset.k); return; }
     const r = e.target.closest('.rowbtn'); if (r) onRow(r.dataset.code);
   };
-  return <div className="btbl-wrap scroll-soft"><table className="tbl btbl" id={id} ref={ref} onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} /></div>;
+  return <Cx max={340} className="btbl-wrap scroll-soft"><table className="tbl btbl" id={id} ref={ref} onClick={onClick} dangerouslySetInnerHTML={{ __html: html }} /></Cx>;
 }
 
 /** Section 2 — Break down a number: Sales by product (B2B/B2C and Others groups) and Sales by customer. */

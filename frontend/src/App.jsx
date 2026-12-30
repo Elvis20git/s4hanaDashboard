@@ -10,9 +10,14 @@ import { ComingSoon, DataManagement } from './components/Pages.jsx';
 import { Admin } from './components/AdminUsers.jsx';
 import { Popover } from './components/Popover.jsx';
 import { DrillDrawer } from './components/DrillDrawer.jsx';
+import { BackToTop } from './components/BackToTop.jsx';
+import { startMotion } from './lib/motion.js';
 import { ChatWidget } from './components/ChatWidget.jsx';
 import { LoadingIndicator } from './components/LoadingIndicator.jsx';
 import { Production } from './components/production/Production.jsx';
+import { Inventory } from './components/inventory/Inventory.jsx';
+import { Transit } from './components/transit/Transit.jsx';
+import { Aging } from './components/aging/Aging.jsx';
 
 /** The application shell: sidebar, the module-aware sticky filter bar, the pages, and the shared overlays (popover, drill-down
     drawer, assistant). It only mounts once the user is signed in (AuthGate). Start-up order is the source's: status, then data, then
@@ -23,7 +28,12 @@ export default function App() {
   const st = useAppState();
   const canSales = perms.canView('sales');
   const canProduction = perms.canView('production');
+  const canInventory = perms.canView('inventory');
+  const canTransit = perms.canView('goods_in_transit');
+  const canAging = perms.canView('ar_ap_aging');
   const noDashboards = !perms.isSuperuser && perms.allowedDashboards.length === 0;
+
+  useEffect(() => startMotion(), []);       // phone: scroll reveal, count-up numbers, growing bars (lib/motion.js)
 
   useEffect(() => {
     const onHash = () => go(location.hash.slice(1), false);
@@ -52,10 +62,13 @@ export default function App() {
           <div className="main-in">
             {noDashboards ? <NoAccess /> : (
               <>
-                {st.page === 'production' && canProduction ? null : <FilterBar />}
+                {(st.page === 'production' && canProduction) || (st.page === 'inventory' && canInventory) || (st.page === 'goods-in-transit' && canTransit) || (st.page === 'ar-ap-aging' && canAging) ? null : <FilterBar />}
                 <LoadingIndicator />
                 {canSales ? <Overview /> : null}
                 {canProduction ? <Production /> : null}
+                {canInventory ? <Inventory /> : null}
+                {canTransit ? <Transit /> : null}
+                {canAging ? <Aging /> : null}
                 {perms.canViewRoute(st.page) ? <ComingSoon /> : null}
                 {perms.canView('data_management') ? <DataManagement /> : null}
                 {perms.isSuperuser ? <Admin /> : null}
@@ -65,7 +78,8 @@ export default function App() {
         </main>
       </div>
       <Popover />
-      {canSales || canProduction ? <DrillDrawer /> : null}
+      {canSales || canProduction || canInventory || canTransit ? <DrillDrawer /> : null}
+      <BackToTop />
       {canSales ? <ChatWidget /> : null}
     </>
   );

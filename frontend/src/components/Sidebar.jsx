@@ -4,6 +4,21 @@ import { useAppState, set } from '../state/store.js';
 import { logout, usePermissions } from '../auth/auth.js';
 import { go } from '../state/nav.js';
 import { Icon } from './Icon.jsx';
+import { useTheme, setTheme } from '../state/theme.js';
+
+const THEMES = [['light', 'sun', 'Light'], ['dark', 'moon', 'Dark'], ['system', 'monitor', 'Match device']];
+
+/** Light / Dark / Match device — a radio group, so a keyboard or screen-reader user hears which one is on. */
+function ThemeSwitch() {
+  const t = useTheme();
+  return (
+    <div className="theme-sw" role="radiogroup" aria-label="Colour theme">
+      {THEMES.map(([k, ico, label]) => (
+        <button key={k} type="button" role="radio" aria-checked={t === k} aria-label={label} title={label} className={t === k ? 'on' : ''} onClick={() => setTheme(k)}><Icon name={ico} /></button>
+      ))}
+    </div>
+  );
+}
 
 /** The left rail — brand, the module registry rendered in its two groups, and the signed-in user. */
 export function Sidebar() {
@@ -43,6 +58,7 @@ export function Sidebar() {
         <div id="navGovernance">{MODULES.filter(m => m.group === 'governance' && visible(m)).map(item)}</div>
       </nav>
       <div className="foot" id="railFoot">
+        <ThemeSwitch />
         {u ? (
           <>
             <div className="user">{u.display_name || u.username}</div>

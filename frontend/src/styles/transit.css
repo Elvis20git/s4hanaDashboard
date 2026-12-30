@@ -1,0 +1,48 @@
+/* Goods in transit module — builds on production.css / inventory.css (same cards, tiles, tables, drawer). */
+.git-filters{align-items:flex-end}
+.git-presets{flex-wrap:wrap;height:auto}
+.git-presets button{white-space:nowrap}
+.git-filters input[type=date].sel{width:148px}
+.git-group{margin-top:18px}
+.git-group-h{color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.28)}
+.git-group .inv-tiles{margin-top:10px}
+.git-purchases .inv-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.git-all .inv-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.git-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.git-pair .inv-tiles{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1080px){.git-purchases .inv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.git-sep{border:0;border-top:2px solid var(--color-tx-3);margin:22px 4px}
+@media (max-width:640px){.git-pair{grid-template-columns:minmax(0,1fr)}.git-all .inv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.git-filters input[type=date].sel{width:100%}
+  .git-filters>.prod-f:first-child{flex:1 1 100%}.git-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:2px}.git-presets button{padding-left:6px;padding-right:6px;font-size:11.5px}}
+.git-sub{margin-top:14px;border-top:1px solid var(--color-line)}
+.git-lg{margin-top:8px}
+.git-reg th,.git-reg td{padding-left:8px;padding-right:8px}.git-reg td .sub{display:block}
+.git-reg td.git-route{white-space:normal;min-width:150px}
+.git-checks{list-style:none;margin:0;padding:6px 16px 14px;display:grid;gap:8px;font-size:12.5px;color:var(--color-tx-2)}
+.git-checks li{padding-left:18px;position:relative}
+.git-checks li::before{content:"";position:absolute;left:2px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--color-green)}
+.git-checks li.bad::before{background:var(--color-clay)}
+.inv-cmp tr.sel td{background:var(--color-green-soft)}
+/* Several cards in one section read as one block: joined, with a dividing line between them. */
+.git-stack{display:flex;flex-direction:column}
+.git-stack>.cbox{border-radius:0;margin:0}
+.git-stack>.cbox:first-child{border-top-left-radius:var(--r-lg,16px);border-top-right-radius:var(--r-lg,16px)}
+.git-stack>.cbox:last-child{border-bottom-left-radius:var(--r-lg,16px);border-bottom-right-radius:var(--r-lg,16px)}
+.git-stack>.cbox+.cbox{border-top:2px solid var(--color-line);margin-top:-1px}
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px;border-top:1px solid var(--color-line);font-size:12px;color:var(--color-tx-2)}
+.pg-range{margin-right:auto}
+.pg-size{display:inline-flex;align-items:center;gap:8px}
+.pg-size .sel{width:auto;padding-right:26px}
+.pg-nav{display:inline-flex;align-items:center;gap:4px}
+.pg-b{min-width:30px;height:30px;padding:0 8px;border:1px solid var(--color-line);border-radius:8px;background:var(--color-card);color:var(--color-tx);font:inherit;cursor:pointer}
+.pg-b:hover:not(:disabled){border-color:var(--color-green)}
+.pg-b.on{background:var(--color-green);border-color:var(--color-green);color:#fff;font-weight:600}
+.pg-b:disabled:not(.on){opacity:.4;cursor:default}
+.pg-gap{padding:0 4px;color:var(--color-tx-3)}
+@media (max-width:640px){.pg-range{flex:1 1 100%}.pg-nav{flex-wrap:wrap}}
+.inv-reg th.l,.inv-reg td.l{text-align:left}
+/* Sortable column titles look exactly like the plain ones of "Open purchase orders by supplier": the button inherits the header's font, size, weight, case and colour. */
+.git-reg .th-btn{all:unset;cursor:pointer;box-sizing:border-box}
+.git-reg .th-btn:hover{color:var(--color-tx-2)}
+.git-reg .th-btn:focus-visible{outline:2px solid var(--color-green);outline-offset:2px;border-radius:3px}
+.git-reg th.on .th-btn{color:var(--color-tx)}

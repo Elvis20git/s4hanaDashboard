@@ -6,6 +6,7 @@ import { useAnimCard } from '../hooks/useAnimCard.js';
 import { useAppState } from '../state/store.js';
 import { openPeriod } from '../state/drillViews.js';
 import { HelpIcon } from './HelpIcon.jsx';
+import { Cx } from './Collapsible.jsx';
 
 /** Section 1 — Sales by period: the pixel-sized SVG column chart (total revenue columns, B2B/B2C CM inner bars, B2B/B2C QTY line
     + dots + pills, hover tooltip) and the Month-by-month comparison list. The chart markup is the source's SVG builder; the box it
@@ -72,7 +73,7 @@ export function SalesByPeriod() {
               dangerouslySetInnerHTML={{ __html: p.chart ? p.chart.innerHTML : '' }} />
             <div className="ctip" id="chartTip" ref={tipRef} hidden />
           </div>
-          <div className="mlist" id="mlist" onClick={onListClick} dangerouslySetInnerHTML={{ __html: p.mlist ? p.mlist.innerHTML : '' }} />
+          <Cx max={300} label="months" className="mlist" id="mlist" onClick={onListClick} dangerouslySetInnerHTML={{ __html: p.mlist ? p.mlist.innerHTML : '' }} />
         </div>
       </div>
     </>

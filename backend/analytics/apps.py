@@ -11,6 +11,8 @@ def _should_warm_up():
     if os.environ.get('AIF_NO_WARMUP') == '1':
         return False
     argv = sys.argv
+    if argv[1:2] == ["test"]:          # however the test runner was launched (manage.py, python -c, runpy): a test run never warms up
+        return False
     if argv and os.path.basename(argv[0]) == 'manage.py':
         if len(argv) > 1 and argv[1] == 'runserver':
             return os.environ.get('RUN_MAIN') == 'true' or '--noreload' in argv

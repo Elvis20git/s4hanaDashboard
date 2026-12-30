@@ -154,15 +154,17 @@ def _breach_periods(controls, frozen, lines):
     return out
 
 
-def get_period_statuses(*, lines, frm, now=None, cfg=None, controls=None, frozen=None, loaded_at=None, errors=None, provider=None):
+def get_period_statuses(*, lines, frm, now=None, cfg=None, controls=None, frozen=None, loaded_at=None, errors=None, provider=None, loaded_empty=None):
     """Status of every month from `frm` to the current Kigali month.
 
-    lines      the loaded dataset's lines (each has period 'MM.YYYY', revenueUsd, itemResolved, batch)
-    loaded_at  {'YYYY-MM': iso timestamp} of the last successful extract of that month
-    errors     {'YYYY-MM': message} of the last failed extract
-    provider   optional callable ym -> ('Closed'|'Open'|'Unknown', source); default is close_status (config override, then calendar)
+    lines        the loaded dataset's lines (each has period 'MM.YYYY', revenueUsd, itemResolved, batch)
+    loaded_at    {'YYYY-MM': iso timestamp} of the last successful extract of that month
+    errors       {'YYYY-MM': message} of the last failed extract
+    loaded_empty set of YYYY-MM months that were loaded but returned zero records (shows green, not red)
+    provider     optional callable ym -> ('Closed'|'Open'|'Unknown', source); default is close_status (config override, then calendar)
     Returns {'rows': [...], 'summary': {...}, 'windowEnd': 'YYYY-MM-DD'|None}."""
     cfg, loaded_at, errors = cfg or {}, loaded_at or {}, errors or {}
+    loaded_empty = loaded_empty or set()
     provider = provider or (lambda ym: close_status(ym, now, cfg))
     cur = kigali_today(now)[:7]
     by = {}
@@ -178,7 +180,7 @@ def get_period_statuses(*, lines, frm, now=None, cfg=None, controls=None, frozen
         a = by.get(ym)
         err = errors.get(ym)
         n_br = sum((breaches.get(ym) or {}).values())
-        loaded = 'No' if not a else ('Partial' if (err or a['unresolved']) else 'Yes')
+        loaded = 'No' if not a and ym not in loaded_empty else ('Partial' if a and (err or a['unresolved']) else 'Yes')
         if st == 'Closed':
             if loaded == 'No':
                 badge, included, why = 'red', 'No', err or 'Closed but not loaded'

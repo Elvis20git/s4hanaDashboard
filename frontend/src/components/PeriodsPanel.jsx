@@ -5,6 +5,7 @@ import { setDataTab } from '../state/nav.js';
 import { formatMoneyCompact } from '../lib/format.js';
 import { BADGE_LABEL, filterPeriods, EMPTY_FILTERS } from '../lib/periodsView.js';
 import { HelpIcon } from './HelpIcon.jsx';
+import { Cx } from './Collapsible.jsx';
 
 const TIP = 'A period is included once it is closed in SAP and loaded. Open periods are excluded until month-end close.';
 const PILL = { green: 'final', amber: 'provisional', grey: 'none', red: 'bad' };
@@ -110,7 +111,7 @@ ${READ_ONLY}`)) return;
         <span className="per-count" id="periodsCount" aria-live="polite">{p ? `Showing ${shown.length} of ${p.rows.length}` : ''}</span>
       </div>
 
-      <div className="scroll">
+      <Cx max={340} label="periods" className="scroll">
         <table className="tbl" id="periodsTbl">
           <thead><tr><th>Period</th><th>SAP close status</th><th>Loaded</th><th>Rows loaded</th><th>Revenue loaded</th><th>Closure controls</th><th>Last loaded</th><th>Included in dashboard</th>{canAct ? <th>Actions</th> : null}</tr></thead>
           <tbody>
@@ -141,7 +142,7 @@ ${READ_ONLY}`)) return;
             )) : <tr><td colSpan={canAct ? 9 : 8} style={{ color: 'var(--color-tx-3)' }}>{!p ? (st.dataLoading ? 'Loading…' : 'Period status unavailable.') : 'No periods match these filters.'}</td></tr>}
           </tbody>
         </table>
-      </div>
+      </Cx>
     </div>
   );
 }

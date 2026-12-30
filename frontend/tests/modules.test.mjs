@@ -14,7 +14,7 @@ for (const m of M) {
   assert.equal(typeof m.filters, 'object', `${m.route}: filters`);
   if (m.status === 'soon') assert.ok(m.description, `${m.route}: a soon module has placeholder copy`);
 }
-assert.deepEqual(M.filter(m => m.status === 'soon').map(m => m.route), ['ar-ap-aging', 'inventory', 'goods-in-transit', 'tax']);
+assert.deepEqual(M.filter(m => m.status === 'soon').map(m => m.route), ['tax']);
 // the status dots and "Data through" belong to Sales only; Data Management and Administration have no period filters
 const sales = M.find(m => m.route === 'overview');
 assert.deepEqual(sales.filters, { period: true, dataThrough: true, statusDots: true });

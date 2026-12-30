@@ -54,7 +54,7 @@ export function marginBarsHtml(t, last, lastMo) {
   const cmText = t.cm >= 0 ? 'var(--color-green-d)' : 'var(--color-clay)';
   const steps = [
     { label: 'Revenue', value: t.revenue, subValue: last?.revenue, color: 'var(--color-green)', textColor: 'var(--color-green-d)' },
-    { label: '– VC', value: -t.cogm, subValue: last?.cogm != null ? -last.cogm : null, color: '#C0CEC7', textColor: null },
+    { label: '– VC', value: -t.cogm, subValue: last?.cogm != null ? -last.cogm : null, color: 'var(--color-edge)', textColor: null },
   ];
   const mx = Math.max(t.revenue, 1);
   const w = v => Math.min(100, Math.max(0, Math.abs(v) / mx * 100));
@@ -310,7 +310,7 @@ export function buildPeriod(S, chartBox) {
     s += `<foreignObject x="${(x - 2).toFixed(1)}" y="${TOP - 6}" width="${(w + 4).toFixed(1)}" height="${ph + 20}">`
       + `<button type="button" class="bar-hit" data-p="${p.period}" aria-label="${esc(mLabel(p.period))}, ${fmtUSD(p.revenue)}" style="width:100%;height:100%;background:transparent;border:0;padding:0;cursor:pointer"></button>`
       + `</foreignObject>`
-      + `<rect class="bar" data-i="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${isPrior ? '#C4D6CC' : 'url(#bg26)'}" style="pointer-events:none"/>`
+      + `<rect class="bar" data-i="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${isPrior ? 'var(--color-edge)' : 'url(#bg26)'}" style="pointer-events:none"/>`
       // flagged (open) periods carry a small gold dot on the bar itself
       + (p.provisional ? `<circle cx="${(x + w - 4).toFixed(1)}" cy="${(y + 4).toFixed(1)}" r="3" style="fill:var(--color-gold);pointer-events:none"/>` : '');
     const fgCm = fgOf(p) ? fgOf(p).cm : null;
@@ -350,9 +350,9 @@ export function buildPeriod(S, chartBox) {
     }).join(' ');
     const paths = runs.map(smooth).filter(Boolean);
     // a white halo under the line keeps it readable where it crosses the dark green columns
-    paths.forEach(d => { s += `<path class="qline qhalo" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`; });
+    paths.forEach(d => { s += `<path class="qline qhalo" d="${d}" pathLength="1" fill="none" stroke="var(--color-card)" stroke-opacity=".9" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`; });
     paths.forEach(d => { s += `<path class="qline" d="${d}" pathLength="1" fill="none" stroke="var(--color-amber)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`; });
-    qpts.forEach(o => { s += `<circle class="qdot" data-i="${o.i}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${DOT}" fill="var(--color-amber)" stroke="#fff" stroke-width="2" pointer-events="none"/>`; });
+    qpts.forEach(o => { s += `<circle class="qdot" data-i="${o.i}" cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${DOT}" fill="var(--color-amber)" stroke="var(--color-card)" stroke-width="2" pointer-events="none"/>`; });
   }
   // Pills under the month labels: always one decimal with a thousands separator ("649.0 MT"); when the full text
   // doesn't fit the column slot they all switch to the compact form ("2.03K MT"), never to smaller text.
@@ -375,7 +375,7 @@ export function buildPeriod(S, chartBox) {
     let ly = l.ly; const dy = dotY[l.i];
     if (dy != null && Math.abs(dy - (ly - vlSize * .35)) < DOT + vlSize * .7) { const up = dy - DOT - 5; if (up >= vlSize + 1) ly = up; }
     const cx0 = l.anchor === 'start' ? l.lx : l.anchor === 'end' ? l.lx - l.tw : l.lx - l.tw / 2;
-    s += `<rect class="vlchip" x="${(cx0).toFixed(1)}" y="${(ly - vlSize - 1).toFixed(1)}" width="${l.tw.toFixed(1)}" height="${vlSize + 4}" rx="3" fill="#fff" fill-opacity=".9" pointer-events="none"/>`
+    s += `<rect class="vlchip" x="${(cx0).toFixed(1)}" y="${(ly - vlSize - 1).toFixed(1)}" width="${l.tw.toFixed(1)}" height="${vlSize + 4}" rx="3" fill="var(--color-card)" fill-opacity=".9" pointer-events="none"/>`
       + `<text class="vl" x="${(cx0 + l.tw / 2).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" style="font-size:${vlSize}px">${l.txt}</text>`;
   });
   out.geo = { pts: ps, W, cxs, cw };

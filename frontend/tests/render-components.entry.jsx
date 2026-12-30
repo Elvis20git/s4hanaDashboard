@@ -75,6 +75,7 @@ export async function run(data, log) {
     const heads = (skuHtml.match(/<th colSpan="2">([^<]+)<\/th>/g) || []).map(h => h.replace(/<[^>]+>/g, ''));
     const labels = base.sku.labels;
     if (JSON.stringify(heads.slice(1)) !== JSON.stringify([...labels].reverse())) { problems++; log(`SKU month columns are not newest first: ${heads.join(', ')}`); }
+    if (skuHtml.includes('aria-expanded="true"') || skuHtml.includes('class="pn"')) { problems++; log('Products by SKU is not collapsed by default'); }
     check(`sku ${unit}`, skuHtml, ['Products by SKU', 'Cost per', '<th>Qty</th>']);
     if (skuHtml.includes('<th>Quantity</th>')) { problems++; log('the SKU table still says Quantity'); }
     if ((skuHtml.match(/<th>Qty<\/th><th>Cost<\/th>/g) || []).length !== base.sku.labels.length + 1) { problems++; log('QTY / COST headers are not one pair per period'); }

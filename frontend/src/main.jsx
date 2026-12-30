@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import './state/theme.js';
 import './styles/index.css';
 import './styles/auth.css';
 import './styles/admin.css';

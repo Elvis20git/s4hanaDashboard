@@ -1,4 +1,6 @@
 import { MenuButton } from './MenuButton.jsx';
+import { FilterSheet } from './FilterSheet.jsx';
+import { usePhone } from '../hooks/usePhone.js';
 import { useEffect, useRef } from 'react';
 import { MODULES, APP_NAME } from '../lib/modules.js';
 import { STATUS_COPY, canOpenDataManagement } from '../lib/copy.js';
@@ -14,6 +16,7 @@ import { useStickyBar } from '../hooks/useStickyBar.js';
     never resets it. Status dots open the shared popover (see lib/popoverEngine.js). */
 export function FilterBar() {
   const st = useAppState();
+  const phone = usePhone();
   const barRef = useRef(null), sentinelRef = useRef(null);
   const m = MODULES.find(x => x.route === st.page) || MODULES[0];
   const soon = m.status === 'soon', f = m.filters || {};
@@ -50,6 +53,28 @@ export function FilterBar() {
   const refreshed = m.route === 'overview' ? fDateTime(src && src.lastRefresh) : '';
   const cls = ['topbar', 'topbar-card', refreshed && 'has-stamp', !period && 'no-period', !through && 'no-through', !dots && 'no-dots',
     !(period || through || dots) && 'no-filters', stuck && 'stuck', expanded && 'expanded'].filter(Boolean).join(' ');
+  const controls = (
+  <div className="controls" id="barControls">
+    <div className="seg" id="scopeSeg">
+      {presets.map(p => <button key={p.key} type="button" className={p.key === active ? 'on' : ''} data-key={p.key} onClick={() => setPreset(p.key)}>{p.label}</button>)}
+    </div>
+    <div className="fromto">
+      <span className="lbl">FROM</span>
+      <select className="sel" id="fromSel" value={st.from || (d ? d.allPeriods[0] : '')} onChange={e => setFrom(e.target.value)}>{opts}</select>
+      <span className="arrow">→</span>
+      <span className="lbl">TO</span>
+      <select className="sel" id="toSel" value={st.to || (d ? d.allPeriods.at(-1) : '')} onChange={e => setTo(e.target.value)}>{opts}</select>
+    </div>
+    <button type="button" className="pill pill-btn" id="dataThroughPill" aria-haspopup="dialog" aria-expanded="false"
+      {...(pp ? { 'data-help-title': pp.title, 'data-help-body': pp.body, 'data-help-wide': '1',
+        ...(canLinkPeriods ? { 'data-help-links': JSON.stringify([{ label: 'Open the full Periods panel', act: 'periods' }]) } : {}) } : { disabled: true })}>
+      <span className="live" id="dataThroughDot" style={{ background: status.dataThroughDot?.style.background || '' }} />
+      Data through <b id="dataThroughVal">{status.dataThroughVal.textContent}</b>
+    </button>
+    <button type="button" className="dotwrap warn" id="warnDot" aria-haspopup="dialog" aria-expanded="false" {...dotProps('warnDot')}><i className="sdot" /></button>
+    <button type="button" className="dotwrap bad" id="errDot" aria-haspopup="dialog" aria-expanded="false" {...dotProps('errDot')}><i className="sdot" /></button>
+  </div>
+  );
   return (
     <>
       <div className="bar-sentinel" id="barSentinel" aria-hidden="true" ref={sentinelRef} />
@@ -62,26 +87,7 @@ export function FilterBar() {
         <div className="bar-summary" id="barSummary" aria-live="off">{summary}</div>
         <button type="button" className="bar-filters" id="barFilters" aria-expanded={expanded} aria-controls="barControls"
           onClick={() => setExpanded(x => !x)}>Filters</button>
-        <div className="controls" id="barControls">
-          <div className="seg" id="scopeSeg">
-            {presets.map(p => <button key={p.key} type="button" className={p.key === active ? 'on' : ''} data-key={p.key} onClick={() => setPreset(p.key)}>{p.label}</button>)}
-          </div>
-          <div className="fromto">
-            <span className="lbl">FROM</span>
-            <select className="sel" id="fromSel" value={st.from || (d ? d.allPeriods[0] : '')} onChange={e => setFrom(e.target.value)}>{opts}</select>
-            <span className="arrow">→</span>
-            <span className="lbl">TO</span>
-            <select className="sel" id="toSel" value={st.to || (d ? d.allPeriods.at(-1) : '')} onChange={e => setTo(e.target.value)}>{opts}</select>
-          </div>
-          <button type="button" className="pill pill-btn" id="dataThroughPill" aria-haspopup="dialog" aria-expanded="false"
-            {...(pp ? { 'data-help-title': pp.title, 'data-help-body': pp.body, 'data-help-wide': '1',
-              ...(canLinkPeriods ? { 'data-help-links': JSON.stringify([{ label: 'Open the full Periods panel', act: 'periods' }]) } : {}) } : { disabled: true })}>
-            <span className="live" id="dataThroughDot" style={{ background: status.dataThroughDot?.style.background || '' }} />
-            Data through <b id="dataThroughVal">{status.dataThroughVal.textContent}</b>
-          </button>
-          <button type="button" className="dotwrap warn" id="warnDot" aria-haspopup="dialog" aria-expanded="false" {...dotProps('warnDot')}><i className="sdot" /></button>
-          <button type="button" className="dotwrap bad" id="errDot" aria-haspopup="dialog" aria-expanded="false" {...dotProps('errDot')}><i className="sdot" /></button>
-        </div>
+        {phone ? <FilterSheet summary={summary} title="Filters">{controls}</FilterSheet> : controls}
       </div>
     </>
   );

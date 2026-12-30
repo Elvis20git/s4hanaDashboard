@@ -2,6 +2,9 @@ from django.urls import path
 
 from . import views
 from .production import views as production_views
+from .inventory import views as inventory_views
+from .transit import views as transit_views
+from .aging import views as aging_views
 from .auth import admin_views, views as auth_views
 
 urlpatterns = [
@@ -38,6 +41,15 @@ urlpatterns = [
     path('api/production/breakdown/month/<str:ym>', production_views.breakdown_month),
     path('api/production/breakdown/order/<str:order_id>', production_views.breakdown_order),
     path('api/production/breakdown/order/<str:order_id>/cost-details', production_views.breakdown_cost_details),
+    path('api/inventory/data', inventory_views.data),
+    path('api/inventory/transit', inventory_views.transit_view),
+    path('api/transit/data', transit_views.data),
+    path('api/aging/data', aging_views.data),
+    path('api/aging/entry', aging_views.entry),
+    path('api/aging/gl-reconciliation', aging_views.gl_reconciliation),
+    path('api/aging/export.xlsx', aging_views.export_xlsx),
+    path('api/aging/refresh', aging_views.refresh),
+    path('api/inventory/batch', inventory_views.batch_view),
     path('api/spreadsheet/load', views.spreadsheet_load),
     path('api/load-history', views.load_history),
     path('api/chat', views.chat),

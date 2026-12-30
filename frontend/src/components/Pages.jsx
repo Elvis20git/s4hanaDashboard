@@ -6,7 +6,9 @@ import { useAppState, api, loadStatus, setSource, flashError, refreshAll, isLoad
 import { usePermissions } from '../auth/auth.js';
 import { go, setDataTab } from '../state/nav.js';
 import { Icon } from './Icon.jsx';
+import { InventoryValidation } from './inventory/InventoryValidation.jsx';
 import { PeriodsPanel } from './PeriodsPanel.jsx';
+import { Cx } from './Collapsible.jsx';
 
 /* Coming-soon placeholder shared by every "soon" module. */
 export function ComingSoon() {
@@ -28,7 +30,7 @@ export function ComingSoon() {
 /* Data Management — the reporting source, SAP export loading, load history, and the Validation tab. */
 export function DataManagement() {
   const st = useAppState();
-  const { isDataSteward, canExport } = usePermissions();      // uploads / refresh: data stewards; exports: not VIEWERs
+  const { isDataSteward, canExport, canView } = usePermissions();      // uploads / refresh: data stewards; exports: not VIEWERs
   const [history, setHistory] = useState(null);
   const [testing, setTesting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -97,7 +99,7 @@ export function DataManagement() {
         </div>
         </>) : null}
         <div className="level"><span className="n">4</span><span className="t">Load history</span><span className="src">Audit trail</span><span className="ln" /></div>
-        <div className="cbox"><div className="scroll">
+        <div className="cbox"><Cx max={300} className="scroll">
           <table className="tbl" id="histTbl">
             <thead><tr><th>File</th><th>Loaded</th><th>Periods</th><th>Rows</th><th>Status</th></tr></thead>
             <tbody>
@@ -110,7 +112,7 @@ export function DataManagement() {
               )) : <tr><td colSpan={5} style={{ textAlign: 'left', color: 'var(--color-tx-3)' }}>Nothing loaded yet.</td></tr>}
             </tbody>
           </table>
-        </div></div>
+        </Cx></div>
       </div>
 
       <div id="dataTabValidation" style={{ display: tab === 'validation' ? '' : 'none' }}>
@@ -119,6 +121,7 @@ export function DataManagement() {
           {canExport ? <button className="btn" id="btnValCsv" onClick={() => { window.location = '/api/export/validation.csv'; }}>Export CSV</button> : null}
         </div>
         <div id="valBody" dangerouslySetInnerHTML={{ __html: val.valBody ? val.valBody.innerHTML : '' }} />
+        {canView('inventory') ? <InventoryValidation /> : null}
       </div>
     </section>
   );

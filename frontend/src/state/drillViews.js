@@ -260,7 +260,7 @@ export async function openOrder(orderId, back) {
     + `<td>${fmtK(row.cost)}${row.hadReversal ? ' <span class="badge mid" title="A correction or reversal posted on this bucket nets out in this total">net</span>' : ''}</td></tr></tbody></table>`;
 
   V.body = `<div class="mg-hero" style="padding:6px 0 14px">` + bar('Materials', o.materialsTotal, 'var(--color-green)')
-    + bar('Activities', o.activities.cost, '#C0CEC7') + bar(o.overhead.label || TERMS.utilities, o.overhead.cost, 'var(--color-mint)') + `</div>`
+    + bar('Activities', o.activities.cost, 'var(--color-edge)') + bar(o.overhead.label || TERMS.utilities, o.overhead.cost, 'var(--color-mint)') + `</div>`
     + gapsNote
     + section2('Materials', 'materials', materialsTbl)
     + section2('Activities', 'activities', oneRowTbl('Activities', o.activities))

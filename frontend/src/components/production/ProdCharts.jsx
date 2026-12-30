@@ -33,7 +33,7 @@ export function ProdByProduct() {
                 <Row key={r.m} r={r} y={i * rowH} rowH={rowH} onPick={openProduct} label={`${r.d}: ${val ? fMoney(v) : fQtyU(v, u)}, ${fPct(v / tot * 100)} – open its orders`}>
                   <title>{`${r.d} – actual ${fQtyU(r.act, u)} · cost ${r.value ? fMoney(r.value) : 'none'} · ${fPer(r.value, r.costedQty, u)} per ${u}`}</title>
                   <text x={labW - 10} y={rowH / 2 + 4} textAnchor="end" fontSize="11.5" fill="var(--color-tx)">{short(r.d)}</text>
-                  <rect x={labW} y="9" width={w} height={rowH - 18} rx="3" fill={CH_COLOR[r.ch]} />
+                  <rect className="bx" x={labW} y="9" width={w} height={rowH - 18} rx="3" fill={CH_COLOR[r.ch]} />
                   <text x={W - 2} y={rowH / 2 + 4} textAnchor="end" fontSize="11.5" fontWeight="600" fill="var(--color-tx)">{val ? fMoney(v) : fQty(v, u)}<tspan fill="var(--color-tx-3)" fontWeight="400" dx="6">{fPct(v / tot * 100)}</tspan></text>
                 </Row>);
             })}
@@ -61,8 +61,8 @@ export function ProdPlanVsActual() {
                 <Row key={r.m} r={r} y={i * rowH} rowH={rowH} onPick={openProduct} label={`${r.d}: planned ${fQtyU(r.plan, u)}, actual ${fQtyU(r.act, u)}, achievement ${fPct(a, 0)} – open its orders`}>
                   <title>{`${r.d} – planned ${fQtyU(r.plan, u)} · actual ${fQtyU(r.act, u)} · variance ${fQtyU(r.act - r.plan, u)} · achievement ${fPct(a)}`}</title>
                   <text x={labW - 10} y={rowH / 2 + 4} textAnchor="end" fontSize="11.5" fill="var(--color-tx)">{short(r.d)}</text>
-                  <rect x={labW} y="7" width={Math.max(1, r.plan / mx * bw)} height="12" rx="2" fill="var(--color-green-soft)" stroke="var(--color-mint)" strokeWidth=".8" />
-                  <rect x={labW} y="21" width={Math.max(r.act > 0 ? 1 : 0, r.act / mx * bw)} height="12" rx="2" fill={r.ch === 'B2C' ? CH_COLOR.B2C : CH_COLOR.B2B} />
+                  <rect className="bx" x={labW} y="7" width={Math.max(1, r.plan / mx * bw)} height="12" rx="2" fill="var(--color-green-soft)" stroke="var(--color-mint)" strokeWidth=".8" />
+                  <rect className="bx" x={labW} y="21" width={Math.max(r.act > 0 ? 1 : 0, r.act / mx * bw)} height="12" rx="2" fill={r.ch === 'B2C' ? CH_COLOR.B2C : CH_COLOR.B2B} />
                   <text x={W - 2} y={rowH / 2 + 4} textAnchor="end" fontSize="11.5" fontWeight="700" fill={TONE[achTone(a)]}>{a == null ? '–' : a.toFixed(0) + '%'}</text>
                 </Row>);
             })}

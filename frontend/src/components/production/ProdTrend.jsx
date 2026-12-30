@@ -4,6 +4,7 @@ import { openOrders } from '../../state/prodDrill.js';
 import { useWidth } from '../../hooks/useWidth.js';
 import { CHANNELS, CH_COLOR, bucketLabel, fMoney, fPct, fQty, fQtyCompact, fQtyU, change } from '../../lib/productionView.js';
 import { HelpIcon } from '../HelpIcon.jsx';
+import { Cx } from '../Collapsible.jsx';
 
 const Seg = ({ value, opts, onPick, label }) => (
   <div className="seg sm" role="group" aria-label={label}>
@@ -69,8 +70,8 @@ export function ProdTrend() {
                      onClick={() => drill(b)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drill(b); } }}
                      onMouseMove={e => setTip({ b, x: e.clientX, y: e.clientY })} onMouseLeave={() => setTip(null)} onFocus={() => setTip(null)}>
                     <rect className="hov" x={padL + cw * i} y={top - 8} width={cw} height={H - top} rx="6" fill="transparent" />
-                    {a.B2B > 0 ? (topPath ? <path d={topPath} fill="url(#prodBarG)" /> : <rect x={x0} y={y(a.B2B)} width={bw} height={Math.max(0, hB2B)} fill="url(#prodBarG)" />) : null}
-                    {a.B2C > 0 ? <rect x={x0} y={y(a.B2B + a.B2C)} width={bw} height={Math.max(0, hB2C)} fill={CH_COLOR.B2C} rx="2" /> : null}
+                    {a.B2B > 0 ? (topPath ? <path className="by" d={topPath} fill="url(#prodBarG)" /> : <rect className="by" x={x0} y={y(a.B2B)} width={bw} height={Math.max(0, hB2B)} fill="url(#prodBarG)" />) : null}
+                    {a.B2C > 0 ? <rect className="by" x={x0} y={y(a.B2B + a.B2C)} width={bw} height={Math.max(0, hB2C)} fill={CH_COLOR.B2C} rx="2" /> : null}
                     {showVal && t0 > 0 ? <text x={cx} y={y(t0) - 6} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="var(--color-tx-2)">{fmt(t0)}</text> : null}
                     {lbl ? <><text x={cx} y={base + 14} textAnchor="middle" fontSize="9" fontWeight="600" fill="var(--color-tx-3)">{bucketLabel(b, g).toUpperCase()}</text>
                       <text x={cx} y={base + 24} textAnchor="middle" fontSize="8" fill="var(--color-tx-3)">{yr2(b, g)}</text></> : null}
@@ -78,8 +79,8 @@ export function ProdTrend() {
                   </g>
                 );
               })}
-              {path && !noTarget ? <path d={path} fill="none" stroke="var(--color-amber)" strokeWidth="2" pointerEvents="none" /> : null}
-              {!noTarget && B.length <= 40 ? pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3.5" fill="#fff" stroke="var(--color-amber)" strokeWidth="2" pointerEvents="none" />) : null}
+              {path && !noTarget ? <path className="ln-draw" pathLength="1" d={path} fill="none" stroke="var(--color-amber)" strokeWidth="2" pointerEvents="none" /> : null}
+              {!noTarget && B.length <= 40 ? pts.map((p, i) => <circle className="ln-dot" key={i} cx={p[0]} cy={p[1]} r="3.5" fill="#fff" stroke="var(--color-amber)" strokeWidth="2" pointerEvents="none" />) : null}
             </svg>
             {tip ? (
               <div className="prod-tip" style={{ position: 'fixed', left: Math.min(tip.x + 14, window.innerWidth - 240), top: tip.y + 14 }} role="tooltip">
@@ -96,7 +97,7 @@ export function ProdTrend() {
         <div className="prod-cmp" aria-label="Period-by-period comparison">
           <div className="prod-cmp-h">{g === 'month' ? 'Month' : g === 'week' ? 'Week' : 'Day'}-by-{g === 'month' ? 'month' : g} comparison
             <HelpIcon title="Comparison" body={`${val ? 'Actual production cost' : 'Actual output'} per ${g} and the change versus the previous ${g}.`} label="ⓘ" ariaLabel="About the comparison" /></div>
-          <div className="prod-cmp-scroll">
+          <Cx max={300} className="prod-cmp-scroll">
             <table className="tbl">
               <thead><tr><th /><th />{cols.map(c => <th key={c}>{c}{val ? '' : ' ' + u}</th>)}<th>{val ? u : 'Cost'}</th><th>Change</th></tr></thead>
               <tbody>{rows.map((b, i) => {
@@ -111,7 +112,7 @@ export function ProdTrend() {
                     <td className={'num ' + (ch == null ? 'mut' : ch >= 0 ? 'pos' : 'neg')}>{ch == null ? '–' : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch).toFixed(1) + '%'}</td>
                   </tr>);
               })}</tbody></table>
-          </div>
+          </Cx>
         </div>
       </div>
     </div>

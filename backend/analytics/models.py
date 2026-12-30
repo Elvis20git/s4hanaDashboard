@@ -295,3 +295,32 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f'{self.action} on {self.entity_type}:{self.entity_id} by {self.actor_id}'
+
+
+# ---------------------------------------------------------------------------
+# Inventory
+# ---------------------------------------------------------------------------
+
+class InventorySnapshot(models.Model):
+    """One saved live read of the SAP stock, per Kigali date. SAP only gives stock "now", so these rows ARE the history: they live in the
+    database (backed up with it), never in backend/cache/ (which may be cleared at any time). `payload` is the compact snapshot
+    (inventory/snapshots.py) as zlib-compressed JSON."""
+    as_of = models.DateField(unique=True)
+    taken_at = models.DateTimeField()
+    source = models.CharField(max_length=200, blank=True, default='')
+    quality = models.JSONField(default=dict, blank=True)
+    payload = models.BinaryField()
+
+    class Meta:
+        ordering = ['as_of']
+
+    def __str__(self):
+        return f'inventory {self.as_of}'
+
+
+class InventoryHistory(models.Model):
+    """The material-document movements, stock-account postings and material texts that let the Inventory page rebuild the stock of any past day
+    (inventory/history.py). One row (pk=1), `payload` = zlib JSON, refreshed with the daily read. `first` = the first posting in S/4HANA."""
+    refreshed_at = models.DateTimeField(auto_now=True)
+    first = models.DateField(null=True, blank=True)
+    payload = models.BinaryField()
